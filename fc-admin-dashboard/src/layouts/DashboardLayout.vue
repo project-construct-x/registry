@@ -21,9 +21,12 @@ const items = [
 
 <template>
   <v-app-bar flat border>
-    <v-app-bar-title class="d-flex align-center">
-      <v-img :src="icon" alt="" width="28" height="28" class="mr-2 flex-grow-0" />
-      Federated Catalogue
+    <v-app-bar-title>
+      <div class="d-flex flex-row flex-grow-0 header-brand">
+        <img :src="icon" alt="" class="header-logo" />
+        <v-divider vertical :thickness="1" :opacity="1" class="mx-4"></v-divider>
+        <span class="d-flex align-center flex-grow-0 text-title-medium text-medium-emphasis">Registry</span>
+      </div>
     </v-app-bar-title>
     <v-spacer />
     <v-tooltip location="bottom" max-width="260">
@@ -67,3 +70,15 @@ const items = [
     </v-container>
   </v-main>
 </template>
+
+
+<style scoped>
+.header-brand {
+  height: 1.875rem;
+}
+
+.header-logo {
+  height: 100%;
+  width: auto;
+}
+</style>
