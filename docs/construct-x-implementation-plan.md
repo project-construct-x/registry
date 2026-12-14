@@ -1,6 +1,6 @@
 # Construct-X implementation plan
 
-Make one Federated Catalogue deployment serve as **catalogue** (assets / offerings / credentials) and **company registry** (DID ↔ secondary identifiers) for Construct-X, without a separate registry microservice.
+In Construct-X this deployment is the **registry** (DID ↔ secondary identifiers). The implementation remains the XFSC Federated Catalogue, on the same stack. It is not the Construct-X catalogue.
 
 This plan turns the modelling in [`company-identifier-references.md`](./company-identifier-references.md) into concrete delivery work, given how the catalogue actually works today.
 
@@ -16,7 +16,7 @@ This plan turns the modelling in [`company-identifier-references.md`](./company-
 | Dual store: **Postgres** (signed assets + lifecycle) + **graph** (active claims; Fuseki default / Neo4j optional) | Keep both; Construct-X discovery contract is **Fuseki + SPARQL** — see [Storage and query architecture](#storage-and-query-architecture-findings) |
 | Auth on `keycloak-reduction` | **Keycloak is application-admin only** (`ADMIN_ALL`). **Every protected machine operation requires a fresh DCP proof** (Self-Issued ID Token + one trusted MembershipCredential). **OID4VP initial-connector bootstrap is still unimplemented**; `/api/auth/oid4vp/**` is denied. See [Auth delivery status](#auth-delivery-status-keycloak-reduction) |
 
-**Dual-role principle:** keep one API surface. Catalogue assets and registry reference credentials share ingest, verification, versioning, and query. Differ only by vocabulary, SHACL, and operator policy.
+**Construct-X role:** the XFSC catalogue implementation serves registry reference credentials — ingest, verification, versioning, and query — distinguished by vocabulary, SHACL, and operator policy. Construct-X does not use this deployment as its catalogue.
 
 **Auth principle:**
 
@@ -79,7 +79,7 @@ These were open choices in the original work packages. Later work should keep th
 ## Goals
 
 1. **Registry:** resolve `BPN → DID`, `legal name → DID`, `address/country → DID`, and (optionally restricted) `IBAN → DID` from signed claims.
-2. **Catalogue:** continue to host Construct-X service offerings / other assets in the same node.
+2. **Company records:** store LegalPerson and secondary-identifier credentials on the registry ingest and query path.
 3. **Authoritative mappings:** operators can run a profile where VC signatures and shapes are enforced before store.
 4. **DCP for machines; OID4VP only for initial connector users; Keycloak for admins.** **Done:** machine operations authenticate via DCP with a Construct-X **MembershipCredential**, and Keycloak is limited to **application admins** with no fine-grained role matrix. **Open:** **OID4VP** ([EECC oid4vp](https://github.com/european-epc-competence-center/oid4vp)) for **initial connector authentication**, including an optional catalogue bootstrap token.
 5. **Operable without new core query APIs** for v1; optional convenience resolve endpoints only if SPARQL ergonomics block adoption.
@@ -95,6 +95,7 @@ Non-goals for v1:
 - Storing secrets (IBAN) in a publicly queryable graph without an access model
 - Collapsing document storage into the graph (graph-only catalogue) or replacing Postgres with JSONB-as-graph
 - Making openCypher / Neo4j the Construct-X integrator contract (Neo4j remains optional ops backend)
+- Operating this deployment as the Construct-X catalogue of service offerings
 
 ---
 
@@ -117,11 +118,11 @@ Mapped from [`company-identifier-references.md`](./company-identifier-references
 | CX-R10 | Optional SHACL for BPN/IBAN via `POST /schemas` | Invalid BPN rejected when schema on |
 | CX-R11 | Federation via `federated-catalogue.query.partners` | Cross-node BPN→DID via `POST /query/search` |
 
-Catalogue co-existence (implicit):
+Construct-X scope:
 
 | ID | Requirement | Acceptance |
 |----|-------------|------------|
-| CX-C1 | Same node hosts catalogue assets and registry VCs | No schema conflict; shared verification toggles understood |
+| CX-C1 | Company reference credentials are the records Construct-X hosts here | Fixtures resolve a company DID from secondary identifiers |
 | CX-C2 | Registry queries do not break existing Gaia-X / DCS query demos | Regression hurl still green |
 
 ---
@@ -130,7 +131,7 @@ Catalogue co-existence (implicit):
 
 ```text
 ┌─────────────────────────────────────────────────────────────┐
-│                 Construct-X Federated Catalogue               │
+│                      Construct-X Registry                     │
 │                                                               │
 │  Humans — initial connector authentication only               │
 │       │  OpenID4VP (EECC oid4vp)                              │
@@ -629,6 +630,6 @@ Executable form: extend `examples/` with a Construct-X hurl suite analogous to `
 
 ## Summary
 
-Construct-X uses the Federated Catalogue as **catalogue and registry at once**: identifier VCs on the ingest path, a **strict verification profile**, and **SPARQL discovery** (and federation) over the claim graph. Storage stays dual: **Postgres** for signed documents and lifecycle, **Fuseki** for the Self-Description Graph (Neo4j optional, not the integrator contract).
+Construct-X uses the XFSC Federated Catalogue as its **registry**: identifier VCs on the ingest path, a **strict verification profile**, and **SPARQL discovery** (and federation) over the claim graph. Storage stays dual: **Postgres** for signed documents and lifecycle, **Fuseki** for the Self-Description Graph (Neo4j optional, not the integrator contract).
 
 On `keycloak-reduction`, **machine operations authenticate with one trusted MembershipCredential over DCP** ([EECC dcp](https://github.com/european-epc-competence-center/dcp)), with self-publish ownership, catalogue-owned participants, and replay-protected Self-Issued ID Tokens. **Keycloak is admin-only** (`ADMIN_ALL`), plus a service account for Keycloak user administration. **OID4VP** ([EECC oid4vp](https://github.com/european-epc-competence-center/oid4vp)) initial-connector bootstrap, credential-status checks, registry fixtures beyond the membership sample, and live wallet acceptance are still ahead. Former `ASSET_*` / `Ro-*` checks are not coming back; catalogue authorization stays on the DCP issuer and the caller's DID.

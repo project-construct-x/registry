@@ -16,7 +16,7 @@ env:
   # e.g. ghcr.io/project-construct-x/federated-catalogue/<image>
   IMAGE_NAME: ${{ github.repository }}
   KUBE_CONTEXT: construct-x-stag
-  KUBE_NAMESPACE: federated-catalogue
+  KUBE_NAMESPACE: registry
   HELM_RELEASE: fc-service
   HELM_CHART: deployment/helm/fc-service
   HELM_STAGE_VALUES: deployment/helm/extra-stages/construct-x-dev.yaml
@@ -100,7 +100,7 @@ jobs:
     timeout-minutes: 20
     environment:
       name: construct-x-dev
-      url: https://federated-catalogue.staging.construct-x.net
+      url: https://registry.staging.construct-x.net
     permissions:
       contents: read
       packages: read

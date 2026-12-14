@@ -4,7 +4,7 @@ const realm = "federated-catalogue-realm";
 
 /** Staging Keycloak. Local `npm run dev` authenticates here, not on localhost. */
 const stagingIssuer =
-  "https://federated-catalogue.staging.construct-x.net/auth/realms/federated-catalogue-realm";
+  "https://registry.staging.construct-x.net/auth/realms/federated-catalogue-realm";
 
 /** Realm issuer. A deployed dashboard uses `/auth` on the same host. */
 export function issuer(): string {

@@ -93,7 +93,10 @@ CHKSUM_FILE="${ARTIFACT_NAME}${CHKSUM_EXT}"
 CHKSUMPROG="${CHKSUM_TYPE}sum"
 # --------
 
-CURL_FETCH_OPTS="-s -S --fail --location --max-redirs 3"
+# Maven Central answers 429 when the client is anonymous or the shared CI address
+# is rate-limited. A named User-Agent plus retries (curl backs off, and honours
+# Retry-After) gets the Fuseki jar through that.
+CURL_FETCH_OPTS="-s -S --fail --location --max-redirs 3 --retry 10 --retry-all-errors -A fc-fuseki-build"
 if false
 then
     echo "ARTIFACT_URL=$ARTIFACT_URL"

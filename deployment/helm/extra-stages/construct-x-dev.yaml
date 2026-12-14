@@ -3,21 +3,21 @@
 # Base stack: fc-service + Keycloak + Postgres + Fuseki + admin dashboard.
 # Neo4j is not part of this chart.
 #
-# Public URL: https://federated-catalogue.staging.construct-x.net/
-#   - catalogue API at /
+# Public URL: https://registry.staging.construct-x.net/
+#   - registry API at /
 #   - Keycloak at /auth (same host)
 #   - admin dashboard at /dashboard (same host)
 #
 # Ingress (STACKIT): class nginx, ClusterIssuer letsencrypt-staging, external-dns
-# for federated-catalogue.staging.construct-x.net (TTL 300). TLS secret
-# federated-catalogue-tls is shared by the catalogue and Keycloak ingresses.
+# for registry.staging.construct-x.net (TTL 300). TLS secret
+# registry-tls is shared by the registry and Keycloak ingresses.
 #
 # One-liner (from repo root):
 #   helm repo add codecentric https://codecentric.github.io/helm-charts --force-update
 #   helm dependency build deployment/helm/fc-service
 #   helm upgrade --install fc-service deployment/helm/fc-service \
 #     --kube-context construct-x-stag \
-#     --namespace federated-catalogue \
+#     --namespace registry \
 #     -f deployment/helm/fc-service/values.yaml \
 #     -f deployment/helm/extra-stages/construct-x-dev.yaml \
 #     --server-side=true --force-conflicts
@@ -26,10 +26,10 @@
 # CI patches fc-realm.json at deploy time so the Keycloak client secret is not committed.
 
 hosts:
-  fcService: "federated-catalogue.staging.construct-x.net"
-  keycloak: "federated-catalogue.staging.construct-x.net"
+  fcService: "registry.staging.construct-x.net"
+  keycloak: "registry.staging.construct-x.net"
   # unused while did.enabled=false
-  did: "federated-catalogue.staging.construct-x.net"
+  did: "registry.staging.construct-x.net"
 
 image:
   pullPolicy: Always
@@ -51,7 +51,7 @@ ingress:
   className: nginx
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-staging
-    external-dns.alpha.kubernetes.io/hostname: "federated-catalogue.staging.construct-x.net"
+    external-dns.alpha.kubernetes.io/hostname: "registry.staging.construct-x.net"
     external-dns.alpha.kubernetes.io/ttl: "300"
     # Base values.yaml sets Traefik annotations. Helm merges maps, so clear them
     # here; the ingress template omits empty values.
@@ -59,35 +59,35 @@ ingress:
     traefik.ingress.kubernetes.io/service.sticky.cookie: ""
     traefik.ingress.kubernetes.io/service.sticky.cookie.name: ""
   hosts:
-    - host: "federated-catalogue.staging.construct-x.net"
+    - host: "registry.staging.construct-x.net"
       paths:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: federated-catalogue-tls
+    - secretName: registry-tls
       hosts:
-        - "federated-catalogue.staging.construct-x.net"
+        - "registry.staging.construct-x.net"
 
 keycloak:
   hostname:
-    hostname: "federated-catalogue.staging.construct-x.net"
+    hostname: "registry.staging.construct-x.net"
     strict: false
     strictBackchannel: false
   ingress:
     ingressClassName: nginx
     annotations:
       cert-manager.io/cluster-issuer: letsencrypt-staging
-      external-dns.alpha.kubernetes.io/hostname: "federated-catalogue.staging.construct-x.net"
+      external-dns.alpha.kubernetes.io/hostname: "registry.staging.construct-x.net"
       external-dns.alpha.kubernetes.io/ttl: "300"
     rules:
-      - host: "federated-catalogue.staging.construct-x.net"
+      - host: "registry.staging.construct-x.net"
         paths:
           - path: /auth
             pathType: Prefix
     tls:
       - hosts:
-          - "federated-catalogue.staging.construct-x.net"
-        secretName: federated-catalogue-tls
+          - "registry.staging.construct-x.net"
+        secretName: registry-tls
 
 dashboard:
   enabled: true
@@ -100,7 +100,7 @@ did:
   enabled: false
 
 # Full env list (Helm replaces arrays). Fuseki only — no Neo4j. Keycloak DNS
-# uses the short service name so it works in the deploy namespace (federated-catalogue).
+# uses the short service name so it works in the deploy namespace (registry).
 env:
   - name: DATASTORE_FILE_PATH
     value: /var/lib/fc-service/filestore

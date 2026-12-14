@@ -632,8 +632,8 @@
         "http://localhost:5173/dashboard/*",
         "http://127.0.0.1:5173/dashboard/",
         "http://127.0.0.1:5173/dashboard/*",
-        "https://federated-catalogue.staging.construct-x.net/dashboard/",
-        "https://federated-catalogue.staging.construct-x.net/dashboard/*"
+        "https://registry.staging.construct-x.net/dashboard/",
+        "https://registry.staging.construct-x.net/dashboard/*"
       ],
       "webOrigins": [
         "+"

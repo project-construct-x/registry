@@ -26,7 +26,7 @@ set in the Keycloak admin console.
 Branch builds use `docker-build.yml` on **`dev`** (`GITHUB_TOKEN`, `packages: write`);
 `latest` and branch tag `dev` are published from `dev`. After a successful image push,
 the same workflow deploys Helm release `fc-service` to kube context `construct-x-stag`
-(namespace `federated-catalogue`, created if missing) using
+(namespace `registry`, created if missing) using
 [`deployment/helm/extra-stages/construct-x-dev.yaml`](../deployment/helm/extra-stages/construct-x-dev.yaml).
 
 `main` is reserved for upstream merges and does not build or push images. Releases and

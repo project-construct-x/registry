@@ -10,8 +10,9 @@ Vendored verbatim from Apache's official `jena-fuseki-docker` package:
 - Upstream docs: <https://jena.apache.org/documentation/fuseki2/fuseki-docker.html>
 - Pinned version: `JENA_VERSION=5.5.0` (set as Dockerfile `ARG` default).
 
-Only deviation from upstream: the `ARG JENA_VERSION=""` default in the Dockerfile is
-pinned to `5.5.0` so `docker compose up -d fuseki` builds without extra build args.
+Local deviations from upstream: the `ARG JENA_VERSION` default in the Dockerfile is
+pinned (currently `6.2.0`) so `docker compose up -d fuseki` builds without extra build
+args, and `download.sh` retries Maven Central 429 responses.
 
 ## Runtime configuration
 
