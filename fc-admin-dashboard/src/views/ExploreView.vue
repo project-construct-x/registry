@@ -3,8 +3,9 @@ import { computed, onMounted, onUnmounted, ref } from "vue";
 import GraphCanvas from "@/components/GraphCanvas.vue";
 import HelpTip from "@/components/HelpTip.vue";
 import { loadLobby, loadNeighborhood, loadSearch, loadType, type LoadedScene } from "@/graph/load";
+import { useCanvas } from "@/graph/canvas";
 import type { Bubble, Scene } from "@/graph/scene";
-import { clip, colorFor, displayTypes, friendly, isNamePredicate, isTypePredicate, prettyPredicate } from "@/graph/terms";
+import { clip, displayTypes, friendly, isNamePredicate, isTypePredicate, prettyPredicate } from "@/graph/terms";
 import { api } from "@/services/api";
 import { ApiError, type QueryInfo } from "@/types";
 
@@ -30,25 +31,7 @@ let copyTimer = 0;
 
 const resourceCount = computed(() => scene.value.bubbles.filter((bubble) => bubble.kind === "resource").length);
 
-const canvasNodes = computed(() =>
-  scene.value.bubbles.map((bubble) => ({
-    id: bubble.id,
-    label: bubble.kind === "literal" ? clip(bubble.label, 28) : clip(bubble.label, 22),
-    title: bubble.kind === "literal" ? (bubble.facts[0]?.value ?? bubble.label) : bubble.id,
-    kind: bubble.kind,
-    color: bubble.kind === "literal" ? "#546E7A" : colorFor(bubble.types)
-  }))
-);
-
-const canvasEdges = computed(() =>
-  scene.value.strands.map((strand) => ({
-    id: strand.id,
-    source: strand.source,
-    target: strand.target,
-    label: prettyPredicate(strand.predicate),
-    literal: strand.target.startsWith("literal:") || strand.source.startsWith("literal:")
-  }))
-);
+const { canvasNodes, canvasEdges } = useCanvas(scene);
 
 const selected = computed(() => scene.value.bubbles.find((bubble) => bubble.id === selectedId.value) ?? null);
 
@@ -370,7 +353,7 @@ async function copyId(value: string) {
         >
           <template #empty>
             <p v-if="!error" class="text-body-2">
-              The graph has no claims yet. Post a credential and the bubbles show up here.
+              The graph has no claims yet. <router-link to="/demo">Explore sample data</router-link> without posting a credential.
             </p>
           </template>
         </GraphCanvas>

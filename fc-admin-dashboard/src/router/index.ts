@@ -21,6 +21,7 @@ const router = createRouter({
       component: () => import("@/layouts/DashboardLayout.vue"),
       children: [
         { path: "", name: "overview", component: () => import("@/views/OverviewView.vue") },
+        { path: "demo", name: "demo", component: () => import("@/views/DemoView.vue") },
         { path: "users", name: "users", component: () => import("@/views/UsersView.vue") },
         { path: "schemas", name: "schemas", component: () => import("@/views/SchemasView.vue") },
         {

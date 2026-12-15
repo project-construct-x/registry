@@ -1,9 +1,17 @@
+type Link = { id: string };
+type ExampleSubject = {
+  id: string;
+  type: string;
+  name: string;
+  [key: string]: string | Link | Link[];
+};
+
 export interface PostExample {
   id: string;
   title: string;
   hint: string;
   group: string;
-  credential: Record<string, unknown>;
+  credential: ReturnType<typeof credential>;
 }
 
 const NORTHWIND = "https://example.org/catalogue-demo/participants/northwind";
@@ -46,10 +54,10 @@ const CONTEXT = [
 
 function credential(
   id: string,
-  subject: Record<string, unknown>,
+  subject: ExampleSubject,
   space = "catalogue-demo",
   issuer = "did:web:example.org"
-): Record<string, unknown> {
+) {
   return {
     "@context": CONTEXT,
     id: `https://example.org/${space}/credentials/${id}`,
@@ -60,7 +68,7 @@ function credential(
   };
 }
 
-function cx(id: string, subject: Record<string, unknown>): Record<string, unknown> {
+function cx(id: string, subject: ExampleSubject) {
   return credential(id, subject, "construct-x", "did:web:steinwerk.example");
 }
 
@@ -69,7 +77,7 @@ export const POST_EXAMPLES: PostExample[] = [
     id: "northwind",
     group: "Port demo",
     title: "Northwind Logistics",
-    hint: "A legal person, and the hub of this set. Harbour Office hangs off it as a sub-organisation. The registration number and country appear when you open the bubble.",
+    hint: "Northwind is a legal person. Its country is a text value, so it appears in a grey bubble. The subOrganisation field holds an ID, so its arrow leads to Harbour Office.",
     credential: credential("northwind", {
       id: NORTHWIND,
       type: "LegalPerson",
@@ -84,7 +92,7 @@ export const POST_EXAMPLES: PostExample[] = [
     id: "harbour-office",
     group: "Port demo",
     title: "Harbour Office",
-    hint: "A second legal person. Northwind links to it, and Berth Schedule is operated by it. Store Northwind as well, or this bubble has no incoming line.",
+    hint: "Harbour Office has no outgoing links to other subjects. Northwind and Berth Schedule both refer to its ID. Their credentials explain the incoming arrows.",
     credential: credential("harbour-office", {
       id: HARBOUR,
       type: "LegalPerson",
@@ -98,7 +106,7 @@ export const POST_EXAMPLES: PostExample[] = [
     id: "port-call-api",
     group: "Port demo",
     title: "Port Call API",
-    hint: "A service offering provided by Northwind. It aggregates Berth Schedule, so the two bubbles connect once both are stored.",
+    hint: "Port Call API connects a provider to a resource. Follow providedBy to Northwind Logistics or aggregationOf to Berth Schedule.",
     credential: credential("port-call-api", {
       id: PORT_CALL,
       type: "ServiceOffering",
@@ -113,7 +121,7 @@ export const POST_EXAMPLES: PostExample[] = [
     id: "berth-schedule",
     group: "Port demo",
     title: "Berth Schedule",
-    hint: "A resource operated by Harbour Office. Port Call API points at it, which is how a service and its data meet in the graph.",
+    hint: "The operatedBy field points to Harbour Office. The incoming arrow from Port Call API shows which service uses this schedule.",
     credential: credential("berth-schedule", {
       id: BERTH,
       type: "Resource",
@@ -127,7 +135,7 @@ export const POST_EXAMPLES: PostExample[] = [
     id: "tide-forecast",
     group: "Port demo",
     title: "Tide Forecast",
-    hint: "A service offering from Harbour Office that depends on Port Call API. That dependence is the line between the two services.",
+    hint: "Tide Forecast depends on Port Call API. Compare dependsOn with providedBy to distinguish the service it needs from the office that provides it.",
     credential: credential("tide-forecast", {
       id: TIDE,
       type: "ServiceOffering",
@@ -142,7 +150,7 @@ export const POST_EXAMPLES: PostExample[] = [
     id: "steinwerk",
     group: "Construct-X",
     title: "Steinwerk Rhein",
-    hint: "The Construct-X member that publishes the data assets. Element Passport and the product catalogue both point here.",
+    hint: "Steinwerk Rhein is a legal person. Its country and registration number are text values. The incoming arrows come from two credentials that name it as their provider.",
     credential: cx("steinwerk", {
       id: STEINWERK,
       type: "LegalPerson",
@@ -156,7 +164,7 @@ export const POST_EXAMPLES: PostExample[] = [
     id: "element-passport",
     group: "Construct-X",
     title: "Element Passport",
-    hint: "A data product for one precast element: mix and carbon data. Provided by Steinwerk Rhein. Delivery Batch depends on it.",
+    hint: "Element Passport describes the mix and carbon data for a precast element. Its providedBy field repeats the ID of Steinwerk Rhein, linking the product to its provider.",
     credential: cx("element-passport", {
       id: PASSPORT,
       type: "DataProduct",
@@ -170,7 +178,7 @@ export const POST_EXAMPLES: PostExample[] = [
     id: "delivery-batch",
     group: "Construct-X",
     title: "Delivery Batch",
-    hint: "A resource for elements delivered to one site. It depends on Element Passport, so the batch and the product data connect.",
+    hint: "Delivery Batch 240 uses dependsOn to link the delivery to Element Passport. Follow the arrow to find the product data for the delivered elements.",
     credential: cx("delivery-batch", {
       id: BATCH,
       type: "Resource",
@@ -184,7 +192,7 @@ export const POST_EXAMPLES: PostExample[] = [
     id: "product-catalogue",
     group: "Construct-X",
     title: "Product Catalogue",
-    hint: "A data product catalogue from Steinwerk Rhein. It aggregates Element Passport and Delivery Batch, which is the line from the catalogue to each asset.",
+    hint: "Product Catalogue groups two assets. Each ID in aggregationOf creates a separate arrow, one to Element Passport and one to Delivery Batch 240.",
     credential: cx("product-catalogue", {
       id: CATALOGUE,
       type: "DataProductCatalogue",
@@ -198,3 +206,17 @@ export const POST_EXAMPLES: PostExample[] = [
 ];
 
 export const EXAMPLE_GROUPS = [...new Set(POST_EXAMPLES.map((item) => item.group))];
+
+// Map the built-in samples' compact terms only. This preview does not expand arbitrary JSON-LD.
+export function exampleTriples(examples: PostExample[]) {
+  return examples.flatMap(({ credential: { credentialSubject } }) => {
+    const { id, ...claims } = credentialSubject;
+    return Object.entries(claims).flatMap(([predicate, value]) =>
+      (Array.isArray(value) ? value : [value]).map(item => ({
+        subject: id,
+        predicate,
+        object: typeof item === "string" ? item : item.id
+      }))
+    );
+  });
+}

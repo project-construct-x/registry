@@ -115,8 +115,8 @@ async function openAsset(asset: PostedAsset) {
     <p class="text-body-2 text-medium-emphasis mb-4">
       Assets stored in the catalogue database. Select a row to read its body.
       Machine participants publish through DCP. An administrator stores a credential with the form below.
-      Each set shares identifiers inside itself. The port demo draws a company and its services.
-      The Construct-X set draws a member and the data assets it publishes.
+      <router-link to="/demo">Preview the examples</router-link> without storing them.
+      Using Store credential writes to this catalogue.
     </p>
 
     <v-card border class="mb-6">

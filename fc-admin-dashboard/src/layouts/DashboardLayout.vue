@@ -10,6 +10,7 @@ const icon = `${import.meta.env.BASE_URL}icon.png`;
 
 const items = [
   { title: "Overview", to: "/", icon: "mdi-view-dashboard-outline", hint: "Counts, health, and whether the graph matches the database." },
+  { title: "Guided demo", to: "/demo", icon: "mdi-school-outline", hint: "See how sample credentials form a graph without storing anything." },
   { title: "Users", to: "/users", icon: "mdi-account-multiple-outline", hint: "People who can sign in. Separate from companies published in the catalogue." },
   { title: "Schemas", to: "/schemas", icon: "mdi-file-code-outline", hint: "Ontologies, shapes, and vocabularies used to check credentials." },
   { title: "Trust frameworks", to: "/frameworks", icon: "mdi-shield-check-outline", hint: "Which credential profiles are switched on." },
