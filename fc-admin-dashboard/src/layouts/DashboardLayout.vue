@@ -6,7 +6,7 @@ import { useAuthStore } from "@/stores/auth";
 const auth = useAuthStore();
 const route = useRoute();
 const explore = computed(() => route.name === "explore");
-const icon = `${import.meta.env.BASE_URL}icon.png`;
+const icon = `${import.meta.env.BASE_URL}header-icon.png`;
 
 const items = [
   { title: "Overview", to: "/", icon: "mdi-view-dashboard-outline", hint: "Counts, health, and whether the graph matches the database." },

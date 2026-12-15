@@ -5,7 +5,7 @@ import { useAuthStore } from "@/stores/auth";
 
 const route = useRoute();
 const auth = useAuthStore();
-const icon = `${import.meta.env.BASE_URL}icon.png`;
+const icon = `${import.meta.env.BASE_URL}icon.ico`;
 const error = computed(() => (typeof route.query.error === "string" ? route.query.error : ""));
 </script>
 
