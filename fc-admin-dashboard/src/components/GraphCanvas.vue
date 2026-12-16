@@ -444,6 +444,12 @@ function onMove(event: PointerEvent) {
   body.y = point.y - current.offsetY;
   body.vx = 0;
   body.vy = 0;
+
+  if (reduceMotion) {
+    body.drawX = body.x;
+    body.drawY = body.y;
+  }
+
   userMoved = true;
 }
 
